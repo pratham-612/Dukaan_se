@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dukaan Se - Local Grocery Delivery</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-orange: #f36e21; /* Matches your screenshot */
+            --primary-orange-hover: #d65a15;
+            --light-bg: #f8f9fa;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Utility Classes */
+        .text-orange { color: var(--primary-orange) !important; }
+        .bg-orange { background-color: var(--primary-orange) !important; color: white; }
+        .btn-orange {
+            background-color: var(--primary-orange);
+            color: white;
+            border: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-orange:hover {
+            background-color: var(--primary-orange-hover);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .btn-outline-orange {
+            border: 2px solid var(--primary-orange);
+            color: var(--primary-orange);
+            font-weight: 600;
+        }
+        .btn-outline-orange:hover, .btn-outline-orange.active {
+            background-color: var(--primary-orange);
+            color: white;
+        }
+
+        /* --- View Management --- */
+        .view-section { display: none; min-height: 100vh; }
+        .view-section.active { display: block; }
+
+        /* --- Login Page Styles --- */
+        .login-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            background: white;
+        }
+        .login-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .login-right {
+            flex: 1;
+            background-color: var(--primary-orange);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            border-radius: 12px;
+            /* box-shadow: 0 10px 25px rgba(0,0,0,0.05); */
+        }
+        .role-switch {
+            display: flex;
+            background: #f1f1f1;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            padding: 4px;
+        }
+        .role-switch button {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .role-switch button.active {
+            background: var(--primary-orange);
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .form-control {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 1rem;
+        }
+        .form-control:focus {
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(243, 110, 33, 0.1);
+        }
+
+        /* --- Navbar --- */
+        .app-navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* --- Shop Card --- */
+        .shop-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            cursor: pointer;
+            background: white;
+        }
+        .shop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .shop-img { height: 150px; background-color: #ddd; display: flex; align-items: center; justify-content: center; color: #888; }
+        
+        /* --- Product Card --- */
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid #eee;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-img {
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+        }
+        .add-btn {
+            margin-top: auto;
+            border: 1px solid var(--primary-orange);
+            color: var(--primary-orange);
+            background: white;
+            width: 100%;
+            padding: 5px;
+            border-radius: 6px;
+        }
+        .add-btn:hover { background: var(--primary-orange); color: white; }
+
+        /* --- Cart Fab --- */
+        .cart-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-orange);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(243, 110, 33, 0.4);
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 1000;
+        }
+        .cart-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: white;
+            color: var(--primary-orange);
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--primary-orange);
+        }
+
+        /* --- Shopkeeper Dashboard --- */
+        .order-card {
+            background: white;
+            border-left: 5px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .order-card.status-pending { border-left-color: #ffc107; }
+        .order-card.status-accepted { border-left-color: var(--primary-orange); }
+        .order-card.status-delivered { border-left-color: #28a745; opacity: 0.7; }
+
+        /* Mobile Responsive Tweaks for Login */
+        @media (max-width: 768px) {
+            .login-container { flex-direction: column-reverse; }
+            .login-right { flex: 0.4; padding: 1rem; }
+            .login-left { flex: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================== -->
+    <!-- VIEW 1: LOGIN PAGE (Matches Screenshot) -->
+    <!-- ============================================== -->
+    <section id="login-view" class="view-section active">
+        <div class="login-container">
+            <!-- Left Side: Form -->
+            <div class="login-left">
+                <div class="login-card">
+                    <h2 class="text-center mb-4 fw-bold text-dark">Login</h2>
+                    
+                    <!-- Role Toggle -->
+                    <div class="role-switch">
+                        <button class="active" onclick="setLoginRole('customer')" id="btn-role-customer">Customer</button>
+                        <button onclick="setLoginRole('shopkeeper')" id="btn-role-shopkeeper">Shopkeeper</button>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <label class="text-muted small mb-1">Email or Mobile Number</label>
+                        <input type="text" class="form-control" placeholder="Enter mobile number" required id="login-input">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="text-muted small">Password</label>
+                            <a href="#" class="text-orange small text-decoration-none">Forgot?</a>
+                        </div>
+                        <input type="password" class="form-control" placeholder="Enter password" value="123456">
+
+                        <button type="submit" class="btn-orange w-100 mt-2 py-2">Login</button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <a href="#" class="text-orange fw-500 text-decoration-none small">Create a new account</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Branding -->
+            <div class="login-right">
+                <h1 class="fw-bold mb-2">Welcome to Dukaan Se</h1>
+                <p class="fs-5 mb-5 opacity-75">Local Hai Toh Loyal Hai</p>
+                <h3 class="mt-5 fw-bold">Dukaan Se Delivery</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- CUSTOMER INTERFACE -->
+    <!-- ============================================== -->
+    
+    <!-- Navbar (Shared) -->
+    <nav id="customer-navbar" class="app-navbar d-none justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <i class="fa-solid fa-store text-orange fs-4 me-2"></i>
+            <span class="fw-bold fs-5">Dukaan Se</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <span class="me-3 small text-muted d-none d-md-block" id="user-greeting">Hi, User</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- VIEW 2: SHOP SELECTION (Customer) -->
+    <section id="shop-select-view" class="view-section pt-5">
+        <div class="container">
+            <h4 class="mb-4 fw-bold">Shops Near You <span class="text-orange"><i class="fa-solid fa-location-dot"></i> 2km</span></h4>
+            
+            <div class="row g-4">
+                <!-- Shop 1 -->
+                <div class="col-md-6 col-lg-4" onclick="enterShop('Sharma Kirana Store')">
+                    <div class="shop-card h-100">
+                        <div class="shop-img bg-light">
+                            <i class="fa-solid fa-shop fa-3x text-secondary"></i>
+                        </div>
+                        <div class="p-3">
+                            <h5 class="fw-bold mb-1">Sharma Kirana Store</h5>
+                            <p class="text-muted small mb-2">Sector 4, Main Market</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success"><i class="fa-solid fa-star"></i> 4.5</span>
+                                <span class="text-orange small fw-bold">Accepts Khata</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shop 2 -->
+                <div class="col-md-6 col-lg-4" onclick="enterShop('Gupta General Store')">
+                    <div class="shop-card h-100">
+                        <div class="shop-img bg-light">
+                            <i class="fa-solid fa-basket-shopping fa-3x text-secondary"></i>
+                        </div>
+                        <div class="p-3">
+                            <h5 class="fw-bold mb-1">Gupta General Store</h5>
+                            <p class="text-muted small mb-2">Block B, Near Park</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-success"><i class="fa-solid fa-star"></i> 4.2</span>
+                                <span class="text-orange small fw-bold">COD Only</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 3: PRODUCT CATALOG (Customer) -->
+    <section id="product-view" class="view-section pt-3">
+        <div class="container pb-5">
+            <!-- Header -->
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="goBackToShops()"><i class="fa-solid fa-arrow-left"></i></button>
+                <div>
+                    <h5 class="fw-bold mb-0" id="current-shop-name">Shop Name</h5>
+                    <small class="text-success"><i class="fa-solid fa-circle fa-xs"></i> Open Now</small>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="mb-4">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Search for chips, milk, atta..." onkeyup="filterProducts(this.value)">
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="d-flex overflow-auto mb-4 pb-2" style="white-space: nowrap;">
+                <button class="btn btn-sm btn-orange me-2 rounded-pill">All</button>
+                <button class="btn btn-sm btn-light border me-2 rounded-pill">Dairy</button>
+                <button class="btn btn-sm btn-light border me-2 rounded-pill">Snacks</button>
+                <button class="btn btn-sm btn-light border me-2 rounded-pill">Staples</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="row g-3" id="product-grid">
+                <!-- Products injected via JS -->
+            </div>
+        </div>
+
+        <!-- Floating Cart Button -->
+        <div class="cart-fab" onclick="showCart()">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-count" id="fab-count">0</span>
+        </div>
+    </section>
+
+    <!-- VIEW 4: CART & CHECKOUT (Customer) -->
+    <section id="cart-view" class="view-section pt-3">
+        <div class="container">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="goBackToProducts()"><i class="fa-solid fa-arrow-left"></i></button>
+                <h5 class="fw-bold mb-0">Your Cart</h5>
+            </div>
+
+            <div id="cart-items-container">
+                <!-- Cart Items Injected Here -->
+            </div>
+
+            <div class="fixed-bottom bg-white p-3 border-top shadow-lg" id="checkout-bar" style="display:none;">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="fw-bold">Total to Pay</span>
+                    <span class="fw-bold fs-5" id="cart-total">₹0</span>
+                </div>
+                
+                <p class="small text-muted mb-2">Select Payment Method:</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-orange" onclick="placeOrder('COD')">Cash on Delivery (COD)</button>
+                    <button class="btn btn-orange" onclick="placeOrder('Khata')">
+                        <i class="fa-solid fa-book me-1"></i> Add to Khata (Credit)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 5: ORDER SUCCESS (Customer) -->
+    <section id="success-view" class="view-section pt-5 text-center">
+        <div class="container mt-5">
+            <div class="mb-4 text-success">
+                <i class="fa-solid fa-circle-check fa-5x animate__animated animate__bounceIn"></i>
+            </div>
+            <h2 class="fw-bold mb-2">Order Placed!</h2>
+            <p class="text-muted mb-4">Your request has been sent to <span id="success-shop-name" class="fw-bold">the shop</span>.</p>
+            
+            <div class="card p-3 mx-auto bg-light border-0 mb-4" style="max-width: 300px;">
+                <small class="text-muted">Payment Mode</small>
+                <h5 class="fw-bold text-orange" id="success-payment">Khata</h5>
+            </div>
+
+            <button class="btn btn-orange px-5" onclick="goBackToShops()">Order More</button>
+        </div>
+    </section>
+
+
+    <!-- ============================================== -->
+    <!-- SHOPKEEPER INTERFACE -->
+    <!-- ============================================== -->
+    <nav id="shop-navbar" class="app-navbar d-none justify-content-between align-items-center bg-dark text-white">
+        <div class="d-flex align-items-center">
+            <i class="fa-solid fa-shop text-warning fs-4 me-2"></i>
+            <span class="fw-bold fs-5">Sharma Kirana (Admin)</span>
+        </div>
+        <button class="btn btn-sm btn-outline-light" onclick="logout()">Logout</button>
+    </nav>
+
+    <!-- VIEW 6: SHOP DASHBOARD -->
+    <section id="shop-dashboard-view" class="view-section pt-4">
+        <div class="container">
+            <!-- Tabs -->
+            <ul class="nav nav-pills mb-4 nav-fill bg-white p-1 rounded border">
+                <li class="nav-item">
+                    <a class="nav-link active bg-warning text-dark" href="#">Incoming Orders</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-muted" href="#" onclick="alert('Feature coming soon!')">My Inventory</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-muted" href="#" onclick="alert('Feature coming soon!')">Khata Book</a>
+                </li>
+            </ul>
+
+            <h5 class="mb-3 text-muted">Live Orders</h5>
+            <div id="shop-orders-list">
+                <!-- Orders injected here -->
+                <div class="text-center mt-5 text-muted opacity-50" id="no-orders-msg">
+                    <i class="fa-solid fa-clipboard-list fa-3x mb-3"></i>
+                    <p>No new orders yet</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA & STATE ---
+        const products = [
+            { id: 1, name: "Amul Butter 100g", price: 56, cat: "Dairy", img: "fa-cube" },
+            { id: 2, name: "Maggi Noodles", price: 14, cat: "Snacks", img: "fa-bowl-food" },
+            { id: 3, name: "Tata Salt 1kg", price: 28, cat: "Staples", img: "fa-shrimp" },
+            { id: 4, name: "Milk (Full Cream)", price: 66, cat: "Dairy", img: "fa-bottle-droplet" },
+            { id: 5, name: "Britannia Bread", price: 45, cat: "Snacks", img: "fa-bread-slice" },
+            { id: 6, name: "Lays Chips (Blue)", price: 20, cat: "Snacks", img: "fa-cookie-bite" },
+            { id: 7, name: "Surf Excel 500g", price: 85, cat: "Cleaning", img: "fa-shirt" },
+            { id: 8, name: "Coca Cola 1.5L", price: 90, cat: "Drinks", img: "fa-bottle-water" }
+        ];
+
+        let cart = [];
+        let currentRole = 'customer'; // customer | shopkeeper
+        let currentShop = '';
+        
+        // --- LOGIN LOGIC ---
+        function setLoginRole(role) {
+            currentRole = role;
+            document.getElementById('btn-role-customer').classList.remove('active');
+            document.getElementById('btn-role-shopkeeper').classList.remove('active');
+            document.getElementById(`btn-role-${role}`).classList.add('active');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-input').value;
+            
+            // Hide Login
+            document.getElementById('login-view').classList.remove('active');
+
+            if (currentRole === 'customer') {
+                document.getElementById('customer-navbar').classList.remove('d-none');
+                document.getElementById('customer-navbar').classList.add('d-flex');
+                document.getElementById('user-greeting').innerText = `Hi, ${username || 'Rahul'}`;
+                showView('shop-select-view');
+            } else {
+                document.getElementById('shop-navbar').classList.remove('d-none');
+                document.getElementById('shop-navbar').classList.add('d-flex');
+                showShopDashboard();
+            }
+        }
+
+        function logout() {
+            location.reload(); // Simple reset
+        }
+
+        // --- NAVIGATION ---
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        // --- CUSTOMER FLOW ---
+        function enterShop(shopName) {
+            currentShop = shopName;
+            document.getElementById('current-shop-name').innerText = shopName;
+            renderProducts();
+            showView('product-view');
+        }
+
+        function goBackToShops() {
+            cart = []; // Optional: clear cart on exit
+            updateCartUI();
+            showView('shop-select-view');
+        }
+
+        function renderProducts(filterText = '') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            products.forEach(p => {
+                if(p.name.toLowerCase().includes(filterText.toLowerCase())) {
+                    const col = document.createElement('div');
+                    col.className = 'col-6 col-md-4 col-lg-3';
+                    col.innerHTML = `
+                        <div class="product-card">
+                            <div class="product-img bg-light rounded d-flex align-items-center justify-content-center text-secondary">
+                                <i class="fa-solid ${p.img} fa-3x"></i>
+                            </div>
+                            <h6 class="fw-bold small mb-1">${p.name}</h6>
+                            <div class="text-muted small mb-2">${p.cat}</div>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="fw-bold">₹${p.price}</span>
+                                <button class="btn btn-sm btn-outline-warning text-dark border" onclick="addToCart(${p.id})">ADD</button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(col);
+                }
+            });
+        }
+
+        function filterProducts(val) {
+            renderProducts(val);
+        }
+
+        // --- CART LOGIC ---
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            
+            // Visual feedback could go here
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('fab-count').innerText = totalQty;
+            
+            if (totalQty > 0) {
+                document.querySelector('.cart-fab').classList.remove('d-none');
+            }
+        }
+
+        function showCart() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+                
+                const div = document.createElement('div');
+                div.className = 'd-flex justify-content-between align-items-center border-bottom py-3 bg-white px-3 rounded mb-2';
+                div.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="bg-light rounded p-2 me-3"><i class="fa-solid ${item.img} text-secondary"></i></div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">${item.name}</h6>
+                            <small class="text-muted">₹${item.price} x ${item.qty}</small>
+                        </div>
+                    </div>
+                    <div class="fw-bold">₹${itemTotal}</div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('cart-total').innerText = '₹' + total;
+            document.getElementById('checkout-bar').style.display = 'block';
+            showView('cart-view');
+        }
+
+        function goBackToProducts() {
+            document.getElementById('checkout-bar').style.display = 'none';
+            showView('product-view');
+        }
+
+        function placeOrder(method) {
+            // Save to LocalStorage for the Shopkeeper to see
+            const newOrder = {
+                id: 'ORD-' + Math.floor(Math.random() * 10000),
+                customer: 'Rahul (Neighbor)', // Hardcoded for demo
+                items: cart,
+                total: document.getElementById('cart-total').innerText,
+                payment: method,
+                status: 'Pending',
+                time: new Date().toLocaleTimeString()
+            };
+
+            // Get existing orders
+            let orders = JSON.parse(localStorage.getItem('dukaan_orders') || '[]');
+            orders.unshift(newOrder); // Add to top
+            localStorage.setItem('dukaan_orders', JSON.stringify(orders));
+
+            // Clear Cart
+            cart = [];
+            updateCartUI();
+
+            // Show Success
+            document.getElementById('success-shop-name').innerText = currentShop;
+            document.getElementById('success-payment').innerText = method;
+            document.getElementById('checkout-bar').style.display = 'none';
+            showView('success-view');
+        }
+
+        // --- SHOPKEEPER LOGIC ---
+        function showShopDashboard() {
+            showView('shop-dashboard-view');
+            renderShopOrders();
+            
+            // Poll for new orders every 2 seconds (simulating real-time)
+            setInterval(renderShopOrders, 2000); 
+        }
+
+        function renderShopOrders() {
+            const orders = JSON.parse(localStorage.getItem('dukaan_orders') || '[]');
+            const list = document.getElementById('shop-orders-list');
+            const noMsg = document.getElementById('no-orders-msg');
+
+            if (orders.length === 0) {
+                noMsg.style.display = 'block';
+                list.innerHTML = '';
+                list.appendChild(noMsg);
+                return;
+            } else {
+                noMsg.style.display = 'none';
+            }
+
+            // Only redraw if content changes (simple check) to avoid flicker
+            // For prototype, we'll just redraw
+            let html = '';
+            orders.forEach(order => {
+                let statusBadge = '';
+                let actionBtns = '';
+
+                if(order.status === 'Pending') {
+                    statusBadge = '<span class="badge bg-warning text-dark">Pending</span>';
+                    actionBtns = `
+                        <button class="btn btn-sm btn-outline-secondary" onclick="updateStatus('${order.id}', 'Rejected')">Reject</button>
+                        <button class="btn btn-sm btn-success ms-2" onclick="updateStatus('${order.id}', 'Accepted')">Accept & Pack</button>
+                    `;
+                } else if (order.status === 'Accepted') {
+                    statusBadge = '<span class="badge bg-primary">Packing</span>';
+                    actionBtns = `<button class="btn btn-sm btn-outline-primary" onclick="updateStatus('${order.id}', 'Delivered')">Mark Delivered</button>`;
+                } else {
+                    statusBadge = '<span class="badge bg-success">Delivered</span>';
+                }
+
+                if (order.status !== 'Rejected') {
+                    html += `
+                        <div class="order-card p-3 status-${order.status.toLowerCase()}">
+                            <div class="d-flex justify-content-between mb-2">
+                                <div>
+                                    <span class="fw-bold">#${order.id}</span>
+                                    <span class="text-muted small ms-2">${order.time}</span>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <h6 class="mb-1">${order.customer}</h6>
+                            <p class="small text-muted mb-2">Payment: <strong class="text-orange">${order.payment}</strong></p>
+                            
+                            <div class="bg-light p-2 rounded mb-3 small">
+                                ${order.items.map(i => `<div>${i.qty} x ${i.name}</div>`).join('')}
+                                <div class="border-top mt-2 pt-1 fw-bold">Total: ${order.total}</div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                ${actionBtns}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Prevent full redraw if HTML hasn't changed (basic optimization)
+            if (list.innerHTML !== html + (orders.length===0 ? noMsg.outerHTML : '')) {
+                 // Clean up and re-render excluding the no-msg element
+                 const tempDiv = document.createElement('div');
+                 tempDiv.innerHTML = html;
+                 list.innerHTML = '';
+                 // Add back noMsg (hidden)
+                 list.appendChild(noMsg);
+                 // Append new items
+                 Array.from(tempDiv.children).forEach(child => list.appendChild(child));
+            }
+        }
+
+        function updateStatus(orderId, status) {
+            let orders = JSON.parse(localStorage.getItem('dukaan_orders') || '[]');
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex > -1) {
+                orders[orderIndex].status = status;
+                localStorage.setItem('dukaan_orders', JSON.stringify(orders));
+                renderShopOrders();
+            }
+        }
+
+        // Initialize with default product view if logged in (for dev testing)
+        // renderProducts();
+    </script>
+</body>
+</html>
